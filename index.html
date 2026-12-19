@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your La-Z-Boy</title>
+<meta name="claude:search" content="A La-Z-Boy furniture configurator for Guion's Showcase. Shoppers browse recliners, lift chairs, sofas, sectionals and chairs, pick a piece, choose a Select cover color or a custom fabric or leather grade, add options, and see the Guion's retail price. Works like a made-to-order product builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--soft:light-dark(#f4f1ec,#182131);--ink:light-dark(#1b2230,#eef1f6);--mute:light-dark(#5d6573,#a5adbb);--navy:#13274a;--band:light-dark(#13274a,#0b1730);--acc:#c2462e;--line:light-dark(#e2ddd5,#2a3446)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding-top:26px;padding-bottom:22px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+header p{margin:6px 0 0;color:#c9d3e6;max-width:60ch}
+header .store{font-size:14px;color:#c9d3e6;text-align:right}
+header .store b{color:#fff;font-size:16px}
+</style>
+<header><div class="wrap">
+ <div><h1>Build your La-Z-Boy</h1><p>Every frame is made to order. Pick a piece, choose your fabric or leather, add options, and see your Guion's price.</p></div>
+ <div class="store"><b>Guion's Showcase</b><br>2023 West 6th Ave, Emporia, KS<br>Text us: (620) 309-3998</div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;padding-bottom:12px;align-items:center}
+.bar input{flex:1 1 220px;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+#count{font-size:14px;color:var(--mute)}
+@media(min-width:900px){.chips{flex:1 1 auto}}
+</style>
+<div class="bar"><div class="wrap">
+ <input id="q" type="search" placeholder="Search a style name or number, like Pinnacle or 512" aria-label="Search styles">
+ <span id="count"></span>
+ <div class="chips" id="chips" role="group" aria-label="Product type"></div>
+</div></div>
+
+<style>
+main{padding:22px 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(19,39,74,.12)}
+.card .ph{aspect-ratio:4/3;background:#fff;border-radius:10px;display:grid;place-items:center;overflow:hidden;margin-bottom:10px}
+.card img{max-width:92%;max-height:92%;object-fit:contain}
+.card h3{font-size:19px;font-weight:700}
+.card .k{font-size:13px;color:var(--mute);margin-top:2px}
+.card .f{margin-top:auto;padding-top:8px;font-weight:700;color:var(--acc)}
+.new{display:inline-block;font-size:11px;font-weight:700;background:var(--acc);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:3px}
+.empty{color:var(--mute);padding:40px 0}
+</style>
+<main><div class="wrap"><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>No styles match. Try another name or type.</p></div></main>
+
+<style>
+#dlg{position:fixed;inset:0;z-index:20;background:rgba(10,16,28,.55);display:none;overflow-y:auto;padding:16px}
+#dlg.on{display:block}
+.box{background:var(--bg);max-width:1080px;margin:0 auto;border-radius:18px;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0}
+@media(max-width:780px){.top{grid-template-columns:minmax(0,1fr)}}
+.pic{background:#fff;display:grid;place-items:center;padding:24px;min-height:260px;position:relative}
+.pic img{max-width:100%;max-height:380px;object-fit:contain}
+.close{position:absolute;top:10px;left:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:22px;line-height:1}
+.cfg{padding:22px 24px 26px}
+.cfg h2{font-size:clamp(30px,4vw,42px);font-weight:800;color:var(--ink)}
+.cfg .sub{color:var(--mute);margin:4px 0 14px}
+.step{margin-top:18px}
+.step>h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.step>h3 span{color:var(--mute);font-weight:500}
+select{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px;font-size:14px;font-weight:600}
+.tab[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pat{font-size:13px;font-weight:600;margin:8px 0 6px}
+.sws{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:56px;border:0;background:none;padding:0;text-align:center;font-size:11px;color:var(--mute)}
+.sw i{display:block;width:56px;height:56px;border-radius:8px;background:#ccc center/cover;border:2px solid transparent}
+.sw[aria-pressed=true] i{border-color:var(--acc);box-shadow:0 0 0 2px var(--bg) inset}
+.grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.gr{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;text-align:left;min-height:44px}
+.gr b{display:block;font-size:15px}
+.gr small{color:var(--mute);font-size:13px}
+.gr[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:center;font-size:14px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.opt span{flex:1}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.total{position:sticky;bottom:0;background:var(--band);color:#fff;padding:16px 24px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.total .amt{font-size:32px;font-weight:800;line-height:1}
+.total .lbl{font-size:13px;color:#c9d3e6}
+.total button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:700}
+#sum{white-space:pre-wrap;font-size:13px;background:var(--soft);border-radius:10px;padding:12px;margin-top:14px;display:none}
+.feat{font-size:14px;color:var(--mute);margin-top:16px}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dname"><div class="box">
+ <div class="top">
+  <div class="pic"><button class="close" id="x" aria-label="Close">×</button><img id="dimg" alt=""></div>
+  <div class="cfg">
+   <h2 id="dname"></h2><p class="sub" id="dsub"></p>
+   <div class="step"><h3>1. Choose the piece</h3><select id="piece"></select><p class="note" id="dims"></p></div>
+   <div class="step"><h3>2. Choose the cover <span id="covnote"></span></h3><div class="tabs" id="ctabs"></div><div id="cpane"></div></div>
+   <div class="step" id="ostep"><h3>3. Add options <span>(optional)</span></h3><div class="opts" id="opts"></div><p class="note">Your salesperson confirms which options can be combined.</p></div>
+   <p class="feat" id="feat"></p>
+   <div id="sum"></div>
+  </div>
+ </div>
+ <div class="total"><div><div class="lbl">Your Guion's price</div><div class="amt" id="amt">$0</div><div class="lbl" id="amtd"></div></div><button id="copy">Copy my build</button></div>
+</div></div>
+
+<p class="wrap" style="font-size:13px;color:var(--mute);padding-bottom:30px">Guion's retail prices, effective for orders written October 12, 2026. Prices are per piece before tax and delivery, and can change. Custom orders are made by La-Z-Boy and take several weeks.</p>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const GL=['Select fabric','Select faux leather','Select leather','Fabric grade B–C','Fabric grade D–F','Fabric grade G–N','Fabric grade P–Q','Leather grade BL','Leather grade DL','Leather grade FL','Leather grade HL'];
+const TYPES=['All','Recliners','Lift Chairs','Reclining Sofas, Loveseats & Chairs','Reclining Sectionals','Sofas & Loveseats','Sleeper Sofas','Sectionals','Chairs','Ottomans','duo® Power Reclining'];
+let S=[],O={},SW={},SN=20,SR=1,type='All',cur=null,st={};
+const swStyle=c=>{const i=SW[c];if(i==null)return '';return `background-image:url(img/swatches.jpg);background-size:${SN*100}% ${SR*100}%;background-position:${(i%SN)/(SN-1)*100}% ${SR>1?Math.floor(i/SN)/(SR-1)*100:0}%`};
+fetch('catalog.json').then(r=>r.json()).then(d=>{S=d.styles;O=d.opts;SW=d.sw;SN=d.swN;SR=d.swRows;chips();list();route()}).catch(()=>{$('#grid').innerHTML='<p class="empty">The catalog could not load. Please refresh.</p>'});
+function chips(){
+ const have=new Set(S.flatMap(s=>s.types));
+ $('#chips').innerHTML=TYPES.filter(t=>t==='All'||have.has(t)).map(t=>`<button class="chip" aria-pressed="${t===type}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+}
+function list(){
+ const q=$('#q').value.trim().toLowerCase();
+ const r=S.filter(s=>(type==='All'||s.types.includes(type))&&(!q||(s.n+' '+s.name).toLowerCase().includes(q)));
+ $('#grid').innerHTML=r.map(s=>`<button class="card" data-n="${esc(s.n)}"><div class="ph"><img loading="lazy" src="img/p/${esc(s.n)}.jpg" alt="${esc(s.name)}"></div><h3>${esc(s.name)}${s.new?'<span class="new">New</span>':''}</h3><div class="k">Style ${esc(s.n)} · ${esc(s.types.join(', '))}</div><div class="f">From ${money(s.from)}</div></button>`).join('');
+ $('#empty').hidden=r.length>0;$('#count').textContent=r.length+' styles';
+}
+$('#q').addEventListener('input',list);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;type=b.dataset.t;chips();list()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)location.hash='s-'+b.dataset.n});
+addEventListener('hashchange',route);
+function route(){const m=location.hash.match(/^#s-([0-9A-Z]{3})$/);const s=m&&S.find(x=>x.n===m[1]);if(s)open(s);else close()}
+function close(){$('#dlg').classList.remove('on');document.body.style.overflow='';cur=null}
+$('#x').addEventListener('click',()=>{history.pushState('',document.title,location.pathname+location.search);close()});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#x').click()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)$('#x').click()});
+function rows(s){return s.g.flatMap((g,gi)=>g.rows.map((r,ri)=>({g,gi,r,ri})))}
+function open(s){
+ cur=s;st={i:0,tab:null,cov:null,col:null,grade:null,opts:new Set()};
+ $('#dimg').src='img/p/'+s.n+'.jpg';$('#dimg').alt=s.name;
+ $('#dname').textContent=s.name;$('#dsub').textContent='La-Z-Boy style '+s.n+' · '+s.types.join(', ');
+ $('#piece').innerHTML=rows(s).map((x,i)=>`<option value="${i}">${esc(x.r.d)} (${esc(x.r.code)}) from ${money(Math.min(...x.r.p.filter(v=>v)))}</option>`).join('');
+ $('#dlg').classList.add('on');document.body.style.overflow='hidden';$('#sum').style.display='none';
+ piece();$('#x').focus();
+}
+$('#piece').addEventListener('change',e=>{st.i=+e.target.value;st.opts=new Set();piece()});
+function sel(){return rows(cur)[st.i]}
+function piece(){
+ const {g,r}=sel();
+ $('#dims').textContent=r.dim?'Size: '+r.dim:'';
+ $('#feat').textContent=g.feat||'';
+ const tabs=[];
+ const selIdx={'Select Fabric':0,'Select Faux Leather':1,'Select Leather':2};
+ const selCovs=g.cov.filter(c=>r.p[selIdx[c.k]]>0&&c.c.length);
+ if(selCovs.length)tabs.push(['sel','La-Z-Boy Select covers']);
+ if(r.p.slice(3,7).some(v=>v))tabs.push(['fab','Any fabric']);
+ if(r.p.slice(7).some(v=>v))tabs.push(['lth','Any leather']);
+ if(!tabs.find(t=>t[0]===st.tab))st.tab=tabs[0]&&tabs[0][0];
+ st.selCovs=selCovs;
+ $('#ctabs').innerHTML=tabs.map(t=>`<button class="tab" aria-pressed="${t[0]===st.tab}" data-k="${t[0]}">${t[1]}</button>`).join('');
+ cover();
+ $('#ostep').hidden=!r.o.length;
+ $('#opts').innerHTML=r.o.map(k=>{const p=optPrice(k,r);return `<label class="opt"><input type="checkbox" data-o="${esc(k)}" ${st.opts.has(k)?'checked':''}><span>${esc(O[k].name)}</span><b>${p?'+'+money(p):'No charge'}</b></label>`}).join('');
+ total();
+}
+function optPrice(k,r){
+ const o=O[k];if(!o)return 0;if(!o.by_size)return o.price||0;
+ const v=Object.values(o.by_size);
+ if(k==='LW'||k==='RW')return (r.t==='Recliners'||r.t==='Lift Chairs')?v[0]:v[1];
+ if(k==='FP')return r.z==='single'?v[1]:v[0];
+ return r.z==='sofa'?v[0]:r.z==='mid'?v[1]:v[2];
+}
+$('#ctabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;st.tab=b.dataset.k;[...$('#ctabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));cover();total()});
+function cover(){
+ const {r}=sel();const P=$('#cpane');
+ if(st.tab==='sel'){
+  $('#covnote').textContent='';
+  const idx={'Select Fabric':0,'Select Faux Leather':1,'Select Leather':2};
+  if(!st.col||!st.selCovs.some(c=>c.c.some(x=>x[0]===st.col))){st.col=st.selCovs[0].c[0][0]}
+  P.innerHTML=st.selCovs.map(c=>`<div class="pat">${esc(c.k.replace('Select ',''))}: ${esc(c.n)} <span style="color:var(--mute);font-weight:500">· ${money(r.p[idx[c.k]])}</span></div><div class="sws">${c.c.map(x=>`<button class="sw" aria-pressed="${x[0]===st.col}" data-c="${esc(x[0])}" title="${esc(x[1])}"><i style="${swStyle(x[0])}"></i>${esc(x[1])}</button>`).join('')}</div>`).join('')
+   +'<p class="note">Select covers are the patterns and colors La-Z-Boy pairs with this style, at the lowest price.</p>';
+ }else{
+  const range=st.tab==='fab'?[3,4,5,6]:[7,8,9,10];
+  const ok=range.filter(i=>r.p[i]);
+  if(!ok.includes(st.grade))st.grade=ok[0];
+  $('#covnote').textContent='';
+  P.innerHTML='<div class="grades">'+ok.map(i=>`<button class="gr" aria-pressed="${i===st.grade}" data-g="${i}"><b>${money(r.p[i])}</b><small>${esc(GL[i].replace(/^(Fabric|Leather) /,''))}</small></button>`).join('')+'</div>'
+   +`<p class="note">${st.tab==='fab'?'Choose from hundreds of La-Z-Boy fabrics. Each fabric has a grade, and the grade sets the price. See and feel the swatches in our store.':'Choose from La-Z-Boy leathers and Leather Plus. Each leather has a grade, and the grade sets the price.'}</p>`;
+ }
+}
+$('#cpane').addEventListener('click',e=>{const s=e.target.closest('.sw'),g=e.target.closest('.gr');if(s){st.col=s.dataset.c;cover()}if(g){st.grade=+g.dataset.g;cover()}total()});
+$('#opts').addEventListener('change',e=>{const k=e.target.dataset.o;if(!k)return;e.target.checked?st.opts.add(k):st.opts.delete(k);total()});
+function choice(){
+ const {r}=sel();
+ if(st.tab==='sel'){const idx={'Select Fabric':0,'Select Faux Leather':1,'Select Leather':2};const c=st.selCovs.find(c=>c.c.some(x=>x[0]===st.col));const x=c.c.find(x=>x[0]===st.col);return {price:r.p[idx[c.k]],label:`La-Z-Boy Select ${c.k.replace('Select ','').toLowerCase()} ${c.n} ${x[1]} (${x[0]})`}}
+ if(st.grade!=null)return {price:r.p[st.grade],label:'custom '+GL[st.grade].replace('Fabric','fabric').replace('Leather','leather')};
+ return {price:0,label:''};
+}
+function total(){
+ if(!cur)return;const {r}=sel();const c=choice();
+ const ex=[...st.opts].reduce((a,k)=>a+optPrice(k,r),0);
+ $('#amt').textContent=money(c.price+ex);
+ $('#amtd').textContent=c.label?(r.d+' in '+c.label+(st.opts.size?' + options':'')):'';
+}
+$('#copy').addEventListener('click',async()=>{
+ const {r}=sel();const c=choice();
+ const ol=[...st.opts].map(k=>`  ${O[k].name} (${k})${optPrice(k,r)?' +'+money(optPrice(k,r)):''}`);
+ const ex=[...st.opts].reduce((a,k)=>a+optPrice(k,r),0);
+ const t=`La-Z-Boy ${cur.name} — ${r.d}\nStyle ${r.code}\nCover: ${c.label} — ${money(c.price)}\n${ol.length?'Options:\n'+ol.join('\n')+'\n':''}Guion's price: ${money(c.price+ex)}\nGuion's Showcase, Emporia KS · text (620) 309-3998`;
+ const box=$('#sum');box.textContent=t;box.style.display='block';
+ try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Select the text below'}
+ setTimeout(()=>$('#copy').textContent='Copy my build',2200);
+});
+}
+</script>
+</body>
+</html>
